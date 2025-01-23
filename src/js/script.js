@@ -1,35 +1,47 @@
+// Manejador de selección de archivos
 document.getElementById('loadImageBtn').addEventListener('click', async () => {
-    const filePaths = await window.electron.openFileDialog();
+    const input = document.getElementById('imageUpload');
+    input.click(); // Abrir diálogo de selección de archivos
 
-    if (filePaths && filePaths.length > 0) {
-        const img = document.getElementById('image');
-        const closeBtn = document.getElementById('closeBtn');
-        img.src = filePaths[0]; // Muestra la primera imagen seleccionada
-        img.style.display = 'block'; // Muestra la imagen
-        closeBtn.style.display = 'block'; // Muestra el botón de cerrar
-        document.getElementById('loadPrompt').style.display = 'none'; // Oculta el texto de carga
-        document.getElementById('loadImageBtn').style.display = 'none'; // Oculta el botón de seleccionar imagen
+    input.onchange = async () => {
+        const file = input.files[0]; // Obtener el primer archivo de la selección
+        if (file) {
+            const img = document.getElementById('image');
+            const closeBtn = document.getElementById('closeBtn');
+            const reader = new FileReader();
 
-        enablePointButtons(); // Habilita los botones de puntos
-    }
+            reader.onload = function (e) {
+                img.src = e.target.result; // Mostrar la imagen seleccionada
+                img.style.display = 'block'; // Mostrar la imagen
+                img.style.maxWidth = '100%'; // Establecer ancho máximo para mantener proporciones
+                img.style.height = 'auto'; // Mantener la proporción de altura
+                closeBtn.style.display = 'block'; // Mostrar el botón de cerrar
+                document.getElementById('loadPrompt').style.display = 'none'; // Ocultar el texto de carga
+                document.getElementById('loadImageBtn').style.display = 'none'; // Ocultar el botón de seleccionar imagen
+
+                enablePointButtons(); // Habilitar los botones de puntos
+            };
+
+            reader.readAsDataURL(file); // Leer el archivo como Data URL
+        }
+    };
 });
 
 document.getElementById('closeBtn').addEventListener('click', () => {
     const img = document.getElementById('image');
     const closeBtn = document.getElementById('closeBtn');
-    img.style.display = 'none'; // Oculta la imagen
-    closeBtn.style.display = 'none'; // Oculta el botón de cerrar
-    document.getElementById('loadPrompt').style.display = 'block'; // Muestra el texto de carga
-    document.getElementById('loadImageBtn').style.display = 'block'; // Muestra el botón de seleccionar imagen
-
-    resetPointButtons(); // Resetea los botones de puntos al cerrar imagen
+    img.style.display = 'none'; // Ocultar la imagen
+    closeBtn.style.display = 'none'; // Ocultar el botón de cerrar
+    document.getElementById('loadPrompt').style.display = 'block'; // Mostrar el texto de carga
+    document.getElementById('loadImageBtn').style.display = 'block'; // Mostrar el botón de seleccionar imagen
+    resetPointButtons(); // Resetear los botones de puntos al cerrar la imagen
 });
 
 // Variables para manejo de puntos
 let availablePoints = [1, 2, 3, 4, 5, 6]; // Puntos disponibles
 const points = {};
 
-// Función para habilitar botones de puntos después de cargar la imagen
+// Función para habilitar botones de puntos
 function enablePointButtons() {
     availablePoints.forEach(num => {
         const button = document.getElementById(`pointBtn${num}`);
@@ -47,7 +59,6 @@ function resetPointButtons() {
     for (let i = 1; i <= 6; i++) {
         const button = document.getElementById(`pointBtn${i}`);
         if (button) {
-            button.style.display = 'block'; // Mostrar botones
             button.disabled = true; // Deshabilitar
         }
     }
@@ -62,7 +73,7 @@ function placePoint(event, pointNumber) {
 
     // Verificar si el clic está dentro de la imagen
     const x = event.clientX - rect.left; // Ajustar posición del clic
-    const y = event.clientY - rect.top;
+    const y = event.clientY - rect.top; // Ajustar posición del clic
 
     // Crear y colocar el punto
     const point = document.createElement('div');
@@ -104,16 +115,12 @@ function placePoint(event, pointNumber) {
             point.style.top = `${newY}px`;
         }
 
-        function onMouseMove(event) {
-            moveAt(event.pageX, event.pageY);
-        }
-
         // Mueve el punto cuando se arrastra
-        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mousemove', (event) => moveAt(event.pageX, event.pageY));
 
         // Deja de mover el punto al soltar el mouse
         point.onmouseup = () => {
-            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mousemove', (event) => moveAt(event.pageX, event.pageY));
             point.onmouseup = null; // Limpiar el evento
         };
     };
@@ -125,14 +132,12 @@ function placePoint(event, pointNumber) {
 }
 
 // Agregar los botones de punto a la barra lateral izquierda
-const buttonContainer = document.createElement('div');
-buttonContainer.style.display = 'flex';
-buttonContainer.style.flexDirection = 'column'; // Asegurarse que estén en columna
-
+const buttonContainer = document.getElementById('buttonContainer');
 for (let i = 1; i <= 6; i++) {
     const button = document.createElement('button');
     button.textContent = `Punto ${i}`;
     button.id = `pointBtn${i}`;
+    button.className = 'point-button';
     button.disabled = true; // Deshabilitar inicialmente
     button.addEventListener('click', (e) => {
         // Colocar el punto sólo después de hacer clic en la imagen
@@ -140,4 +145,52 @@ for (let i = 1; i <= 6; i++) {
     });
     buttonContainer.appendChild(button);
 }
-document.querySelector('.left').appendChild(buttonContainer); // Añadir los botones al panel izquierdo
+
+// Función para enviar puntos y la imagen al backend
+async function sendPointsToBackend(pointsArray, imageFile) {
+    const formData = new FormData();
+
+    // Añadir la imagen como Blob
+    if (imageFile) {
+        formData.append('image', imageFile);
+    }
+
+    // Añadir puntos como JSON
+    formData.append('points', JSON.stringify(pointsArray));
+
+    try {
+        const response = await fetch('http://localhost:8000/process-points/', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!response.ok) {
+            throw new Error('Error en la respuesta del servidor');
+        }
+
+        const data = await response.json();
+        console.log('Respuesta del servidor:', data);
+    } catch (error) {
+        console.error('Error al enviar los datos al backend:', error);
+    }
+}
+
+// Llama a esta función para enviar los puntos y la imagen al backend
+document.getElementById('sendPointsBtn').addEventListener('click', () => {
+    const img = document.getElementById('image');
+    const pointsArray = Object.keys(points).map(num => {
+        const point = points[num];
+        const rect = point.getBoundingClientRect();
+        return {
+            id: num,
+            x: rect.left + (point.offsetWidth / 2) - img.getBoundingClientRect().left,
+            y: rect.top + (point.offsetHeight / 2) - img.getBoundingClientRect().top
+        };
+    });
+
+    // Obtener el archivo de imagen
+    const input = document.getElementById('imageUpload');
+    const imageFile = input.files[0];
+
+    sendPointsToBackend(pointsArray, imageFile);
+});

@@ -26,6 +26,7 @@ body {
     justify-content: center; /* Centra verticalmente */
 }
 
+/* Estilos generales para los botones */
 button {
     padding: 10px 15px; /* Espaciado interno del botón */
     font-size: 16px; /* Tamaño de fuente */
@@ -34,6 +35,19 @@ button {
     background-color: #2980b9; /* Color de fondo del botón */
     color: white; /* Color del texto del botón */
     margin-top: 10px; /* Espaciado superior */
+}
+
+/* Estilos específicos para los botones de carga de imagen */
+#loadImageBtn {
+    display: block; /* Asegura que ocupe el espacio necesario */
+    width: auto; /* Ancho automático para este botón */
+}
+
+/* Estilos específicos para los botones de puntos */
+.point-button {
+    display: block; /* Hace que sea un bloque */
+    width: 100%; /* Ocupará todo el ancho disponible */
+    text-align: center; /* Alinear texto a la izquierda */
 }
 
 button:hover {
@@ -45,25 +59,27 @@ button:hover {
     max-height: none; /* Asegura que la imagen se muestre en su tamaño original */
     display: none; /* Ocultar de forma predeterminada */
 }
+
 .close-btn {
-    position: absolute; /* Posicionar el botón con respecto a su contenedor */
-    top: 20px; /* Distancia desde la parte superior */
-    right: 20px; /* Distancia desde la derecha, igual que desde la parte superior */
-    background-color: red; /* Color de fondo rojo */
-    color: white; /* Color del texto blanco */
-    border: none; /* Sin borde */
-    border-radius: 50%; /* Botón redondo */
-    width: 40px; /* Ancho del botón */
-    height: 40px; /* Alto del botón */
-    cursor: pointer; /* Cambia el cursor al pasar sobre el botón */
-    font-weight: bold; /* Texto en negrita */
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background-color: red;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    font-weight: bold;
     display: none; /* Ocultar por defecto */
-    z-index: 10; /* Asegura que el botón esté arriba de la imagen */
-    text-align: center; /* Alineación de texto centrada */
-    line-height: 40px; /* Altura de línea igual a la altura del botón */
+    z-index: 10; /* Asegura que el botón esté sobre la imagen */
+    text-align: center;
+    line-height: 40px; /* Centrar la 'X' verticalmente */
     font-size: 20px; /* Tamaño de fuente para la 'X' */
     padding: 0; /* Eliminar cualquier padding para asegurar la centricidad */
 }
+
 .point {
     width: 10px;
     height: 10px;
@@ -80,5 +96,5 @@ button:hover {
     padding: 5px; /* Espacio interno */
     border-radius: 5px; /* Bordes redondeados */
     font-size: 12px; /* Tamaño de fuente */
-    z-index: 1; /* Asegurar que aparezca por encima */
+    z-index: 1; /* Asegura que aparezca por encima */
 }

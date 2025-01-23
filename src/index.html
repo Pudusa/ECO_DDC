@@ -8,15 +8,22 @@
 </head>
 <body>
 
-<div class="section left">Sección Izquierda (15%)</div>
+<div class="section left">
+    Sección Izquierda (15%)
+    <div id="buttonContainer"></div> <!-- Contenedor para botones de puntos -->
+    <button id="sendPointsBtn">Enviar Puntos al Backend</button>
+</div>
+
 <div class="section center">
     <h2 id="loadPrompt">Cargar Imagen</h2>
+    <input type="file" id="imageUpload" accept="image/*" style="display: none;">
     <button id="loadImageBtn">Seleccionar Imagen</button>
     <div style="position: relative; display: inline-block;"> <!-- Contenedor de la imagen -->
         <img id="image" src="" alt="Imagen seleccionada" style="display: none;">
-        <button id="closeBtn" class="close-btn">X</button> <!-- Botón de cerrar -->
+        <button id="closeBtn" class="close-btn" style="display: none;">X</button> <!-- Botón de cerrar -->
     </div>
 </div>
+
 <div class="section right">Sección Derecha (15%)</div>
 
 <script src="js/script.js"></script> <!-- Enlazar el JavaScript -->
