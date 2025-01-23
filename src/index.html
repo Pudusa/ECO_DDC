@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Proyecto Electron</title>
+    <link rel="stylesheet" href="styles/styles.css"> <!-- Enlazar el CSS -->
+</head>
+<body>
+
+<div class="section left">Sección Izquierda (15%)</div>
+<div class="section center">
+    <h2 id="loadPrompt">Cargar Imagen</h2>
+    <button id="loadImageBtn">Seleccionar Imagen</button>
+    <div style="position: relative; display: inline-block;"> <!-- Contenedor de la imagen -->
+        <img id="image" src="" alt="Imagen seleccionada" style="display: none;">
+        <button id="closeBtn" class="close-btn">X</button> <!-- Botón de cerrar -->
+    </div>
+</div>
+<div class="section right">Sección Derecha (15%)</div>
+
+<script src="js/script.js"></script> <!-- Enlazar el JavaScript -->
+</body>
+</html>

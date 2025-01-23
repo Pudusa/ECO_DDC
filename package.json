@@ -1,0 +1,11 @@
+{
+  "name": "mi-proyecto-electron",
+  "version": "1.0.0",
+  "main": "src/js/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^34.0.0"
+  }
+}
