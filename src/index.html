@@ -11,7 +11,7 @@
 <div class="section left">
     Sección Izquierda (15%)
     <div id="buttonContainer"></div> <!-- Contenedor para botones de puntos -->
-    <button id="sendPointsBtn">Enviar Puntos al Backend</button>
+    <button id="sendPointsBtn" disabled>Enviar Puntos al Backend</button>
 </div>
 
 <div class="section center">
@@ -20,6 +20,7 @@
     <button id="loadImageBtn">Seleccionar Imagen</button>
     <div style="position: relative; display: inline-block;"> <!-- Contenedor de la imagen -->
         <img id="image" src="" alt="Imagen seleccionada" style="display: none;">
+        <canvas id="canvas" style="position: absolute; top: 0; left: 0; display: none"></canvas>
         <button id="closeBtn" class="close-btn" style="display: none;">X</button> <!-- Botón de cerrar -->
     </div>
 </div>

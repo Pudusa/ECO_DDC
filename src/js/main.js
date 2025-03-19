@@ -8,12 +8,13 @@ function createWindow() {
         height: 600,
         maximizable: true, // Permitir maximizar la ventana
         webPreferences: {
+            devTools:true,
             nodeIntegration: false,
             contextIsolation: true,
             preload: path.join(__dirname, '../preload.js') // Ajusta la ruta a preload.js
         }
     });
-
+    win.webContents.openDevTools();
     win.loadFile(path.join(__dirname, '../index.html'));
     win.maximize(); // Maximiza la ventana después de crearla
 }

@@ -82,10 +82,12 @@ function placePoint(event, pointNumber) {
     point.style.left = `${x}px`;
     point.style.top = `${y}px`;
 
-    // Tooltip para mostrar el nombre del punto
+    // Crear el tooltip para mostrar el nombre del punto
     const tooltip = document.createElement('span');
     tooltip.className = 'tooltip';
-    tooltip.textContent = `Punto ${pointNumber}`; // Texto del tooltip
+
+    // Obtener el nombre del punto desde customButtonNames
+    tooltip.textContent = customButtonNames[pointNumber]; // Usar el nombre del botón
     point.appendChild(tooltip);
 
     point.onmouseover = () => {
@@ -96,7 +98,7 @@ function placePoint(event, pointNumber) {
         tooltip.style.display = 'none'; // Ocultar tooltip al salir
     };
 
-    // Habilitar arrastrar el punto
+    // Resto del código para habilitar arrastrar el punto
     point.onmousedown = (event) => {
         event.preventDefault(); // Prevenir comportamiento predeterminado
         let shiftX = event.clientX - point.getBoundingClientRect().left;
@@ -116,13 +118,22 @@ function placePoint(event, pointNumber) {
         }
 
         // Mueve el punto cuando se arrastra
-        document.addEventListener('mousemove', (event) => moveAt(event.pageX, event.pageY));
+        const mouseMoveHandler = (event) => moveAt(event.pageX, event.pageY);
+        document.addEventListener('mousemove', mouseMoveHandler);
 
         // Deja de mover el punto al soltar el mouse
         point.onmouseup = () => {
-            document.removeEventListener('mousemove', (event) => moveAt(event.pageX, event.pageY));
+            document.removeEventListener('mousemove', mouseMoveHandler);
             point.onmouseup = null; // Limpiar el evento
         };
+        img.parentElement.appendChild(point);
+        points[pointNumber] = point;
+        availablePoints = availablePoints.filter(num => num !== pointNumber);
+        document.getElementById(`pointBtn${pointNumber}`).disabled = true;
+
+        if(availablePoints.length === 0) {
+            document.getElementById('sendPointsBtn').disabled = false;
+        }
     };
 
     img.parentElement.appendChild(point); // Añadir punto a la imagen
@@ -133,9 +144,18 @@ function placePoint(event, pointNumber) {
 
 // Agregar los botones de punto a la barra lateral izquierda
 const buttonContainer = document.getElementById('buttonContainer');
+const customButtonNames = {
+    1: 'Superior del Ilion',
+    2: 'Inferior del Ilion',
+    3: 'Superior Cartilaginoso',
+    4: 'Inferior Cartilaginoso',
+    5: 'Borde Externo de la Cabeza',
+    6: 'Borde Interno de la Cabeza',
+};
+
 for (let i = 1; i <= 6; i++) {
     const button = document.createElement('button');
-    button.textContent = `Punto ${i}`;
+    button.textContent = customButtonNames[i]; // Cambian los nombres
     button.id = `pointBtn${i}`;
     button.className = 'point-button';
     button.disabled = true; // Deshabilitar inicialmente
@@ -145,21 +165,21 @@ for (let i = 1; i <= 6; i++) {
     });
     buttonContainer.appendChild(button);
 }
-
 // Función para enviar puntos y la imagen al backend
 async function sendPointsToBackend(pointsArray, imageFile) {
     const formData = new FormData();
 
     // Añadir la imagen como Blob
     if (imageFile) {
-        formData.append('image', imageFile);
+        formData.append('image', imageFile, imageFile.name);
     }
 
     // Añadir puntos como JSON
+    console.log("Puntos a enviar:", pointsArray);
     formData.append('points', JSON.stringify(pointsArray));
 
     try {
-        const response = await fetch('http://localhost:8000/process-points/', {
+        const response = await fetch('http://localhost:8000/api/process-points/', {
             method: 'POST',
             body: formData
         });
@@ -181,8 +201,9 @@ document.getElementById('sendPointsBtn').addEventListener('click', () => {
     const pointsArray = Object.keys(points).map(num => {
         const point = points[num];
         const rect = point.getBoundingClientRect();
+        console.log("Hola")
         return {
-            id: num,
+            name: customButtonNames[num], // Cambiar id por name
             x: rect.left + (point.offsetWidth / 2) - img.getBoundingClientRect().left,
             y: rect.top + (point.offsetHeight / 2) - img.getBoundingClientRect().top
         };
