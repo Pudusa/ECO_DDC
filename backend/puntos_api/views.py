@@ -9,6 +9,7 @@ from .models import ProcesamientoImagen
 @csrf_exempt
 @api_view(['POST'])
 @parser_classes([MultiPartParser])
+
 def procesar_puntos(request):
     try:
         # Obtener archivo y puntos
