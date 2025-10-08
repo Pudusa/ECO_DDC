@@ -1,32 +1,161 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="h-100">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi Proyecto Electron</title>
-    <link rel="stylesheet" href="styles/styles.css"> <!-- Enlazar el CSS -->
+    <title>Análisis de Cadera</title>
+    <link href="../node_modules/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .point {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: move;
+            position: absolute;
+            z-index: 1000;
+            background-color: #ff0000; /* Color por defecto para los puntos manuales */
+            border: 1px solid #fff;
+        }
+        .point-ai {
+            background-color: #00ff00; /* Color verde para los puntos de la IA */
+        }
+        .image-container {
+            position: relative;
+            display: inline-block;
+            overflow: auto;
+            max-width: 100%;
+        }
+        #image {
+            max-width: 100%;
+            height: auto;
+        }
+        body {
+            background-color: #f8f9fa;
+        }
+        .btn-primary {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+        .point-tooltip {
+        /* Posicionamiento */
+        position: absolute;
+        bottom: 20px; /* Un poco más de espacio desde el punto */
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+
+        /* Apariencia del "Cartel" */
+        background-color: rgba(255, 255, 255, 0.8); /* Fondo blanco semitransparente */
+        backdrop-filter: blur(4px); /* Efecto de "vidrio esmerilado" que difumina el fondo */
+        -webkit-backdrop-filter: blur(4px); /* Para compatibilidad con Safari */
+        color: #1a1a1a; /* Color de texto oscuro para alto contraste */
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.2); /* Borde sutil */
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* Sombra suave para darle profundidad */
+
+        /* Tipografía */
+        font-size: 14px;
+        font-weight: 600; /* Texto más legible y destacado */
+        white-space: nowrap;
+
+        /* Transición y visibilidad */
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.25s ease-out, bottom 0.25s ease-out; /* Animación más fluida */
+    }
+
+    /* Muestra la etiqueta cuando el cursor está sobre el punto */
+    .point:hover .point-tooltip {
+        opacity: 1;
+        visibility: visible;
+        bottom: 25px; /* La etiqueta se eleva un poco al aparecer */
+    }
+    </style>
 </head>
-<body>
+<body class="h-100">
+    <div class="row h-100 ms-4 me-2">
+        <div class="col-3 text-dark-emphasis">
+            <div class="d-flex align-items-center mb-3">
+                <h2 class="fw-semibold fs-2 me-3">Puntos Claves</h2>
+                <button id="modoIABtn" class="btn btn-secondary">Modo Manual</button>
+            </div>
+            <div id="buttonContainer" class="mb-3"></div>
+            <div class="mt-4 mb-5">
+                <label for="edad" class="fw-semibold fs-4">Edad (meses): </label>
+                <input type="number" name="edad" id="edad" class="ms-2 w-50 text-black fw-semibold d-none" value="0" min="0" max="200">
+            </div>
+            <button id="sendPointsBtn" class="btn mt-2 w-75 bg-primary fw-semibold text-black" disabled>Procesar Imagen</button>
+        </div>
 
-<div class="section left">
-    Sección Izquierda (15%)
-    <div id="buttonContainer"></div> <!-- Contenedor para botones de puntos -->
-    <button id="sendPointsBtn" disabled>Enviar Puntos al Backend</button>
-</div>
+        <div class="col-6 d-flex flex-column text-center justify-content-center align-items-center">
+            <h1 id="loadPrompt">Cargar Imagen</h1>
+            <input type="file" id="imageUpload" accept="image/*" class="d-none">
+            <div class="w-75 text-center">
+                <button id="loadImageBtn" class="btn mt-2 w-50 bg-primary fw-semibold text-black">Seleccionar Imagen</button>
+            </div>
+            <div id="listBtn" class="d-none w-100 mt-4">
+                <button id="puntosBtn" class="btn w-75 mb-3 text-black fw-semibold me-2" style="border: 1px solid #ced4da; background-color: #e0e0e0">Puntos</button>
+                <button id="graffBtn" class="btn w-75 mb-3 text-black fw-semibold me-2" style="border: 1px solid #ced4da; background-color: #e0e0e0" disabled>Graff</button>
+                <button id="coberturaBtn" class="btn w-75 mb-3 text-black fw-semibold me-2" style="border: 1px solid #ced4da; background-color: #e0e0e0" disabled>Proporcion</button>
+                <button id="indiceBtn" class="btn w-75 mb-3 text-black fw-semibold" style="border: 1px solid #ced4da; background-color: #e0e0e0" disabled>Indice</button>
+            </div>
+            <div class="image-container">
+                <img id="image" src="" alt="Imagen seleccionada" class="d-none img-fluid">
+                <canvas id="drawingCanvas" style="position: absolute; top: 0; left: 0; pointer-events: none; z-index: 999;"></canvas>
+                <button id="closeBtn" class="btn btn-danger rounded-circle position-absolute top-0 end-0 m-2 d-none" style="width: 30px; height: 30px; padding: 0">X</button>
+            </div>
+        </div>
 
-<div class="section center">
-    <h2 id="loadPrompt">Cargar Imagen</h2>
-    <input type="file" id="imageUpload" accept="image/*" style="display: none;">
-    <button id="loadImageBtn">Seleccionar Imagen</button>
-    <div style="position: relative; display: inline-block;"> <!-- Contenedor de la imagen -->
-        <img id="image" src="" alt="Imagen seleccionada" style="display: none;">
-        <canvas id="canvas" style="position: absolute; top: 0; left: 0; display: none"></canvas>
-        <button id="closeBtn" class="close-btn" style="display: none;">X</button> <!-- Botón de cerrar -->
+        <div class="col-3 text-dark-emphasis">
+            <h2 class="fw-semibold fs-2 mt-5 mb-5">Clasificación</h2>
+            <div class="mb-4">
+                <h3 class="fw-semibold fs-5 mb-3">Método de Graff</h3>
+                <div class="d-flex">
+                    <p class="fs-6 fw-semibold me-2">Angulo Alpha:</p>
+                    <p id="graff_alpha">-</p>
+                </div>
+                <div class="d-flex">
+                    <p class="fs-6 fw-semibold me-2">Angulo Beta:</p>
+                    <p id="graff_beta">-</p>
+                </div>
+                <div class="d-flex">
+                    <p class="fs-6 fw-semibold me-2">Clasificación</p>
+                    <p id="graff_clasificacion" class="">-</p>
+                </div>
+            </div>
+            <div class="mb-4">
+                <h3 class="fw-semibold fs-5 mb-3">Cobertura del Acetabular</h3>
+                <div class="d-flex">
+                    <p class="fs-6 fw-semibold me-2">Índice Acetabular:</p>
+                    <p id="indice">-</p>
+                </div>
+                <div class="d-flex">
+                    <p class="fs-6 fw-semibold me-2">Clasificación</p>
+                    <p id="indice_clasificacion">-</p>
+                </div>
+            </div>
+            <div class="mb-4">
+                <h3 class="fw-semibold fs-5 mb-3">Proporción de la Cabeza Femoral</h3>
+                <div class="d-flex">
+                    <p class="fs-6 fw-semibold me-2">Proporción Inferior:</p>
+                    <p id="cabeza">-</p>
+                </div>
+                <div class="d-flex">
+                    <p class="fs-6 fw-semibold me-2">Clasificación</p>
+                    <p id="cabeza_clasificacion">-</p>
+                </div>
+            </div>
+        </div>
+        <div id="results-container" class="mt-4" style="display: none;">
     </div>
-</div>
+    </div>
 
-<div class="section right">Sección Derecha (15%)</div>
-
-<script src="js/script.js"></script> <!-- Enlazar el JavaScript -->
+    <script src="../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/script.js"></script>
 </body>
 </html>

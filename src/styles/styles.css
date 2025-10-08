@@ -1,32 +1,3 @@
-body {
-    display: flex;
-    height: 100vh; /* Altura completa de la ventana */
-    margin: 0; /* Eliminar márgenes */
-    font-family: Arial, sans-serif; /* Fuente más legible */
-    background-color: #ecf0f1; /* Color de fondo claro */
-}
-
-.section {
-    color: #2c3e50; /* Color de texto oscuro para mejor legibilidad */
-}
-
-.left, .right {
-    text-align: center;
-    padding-top: 10px;
-    width: 15%;
-    background-color: #f9f9f9; /* Color blanco sucio para las secciones laterales */
-}
-
-.center {
-    width: 70%;
-    background-color: #f0f0f0; /* Color blanco sucio para la sección central */
-    display: flex;
-    flex-direction: column; /* Permite apilar elementos */
-    align-items: center; /* Centra horizontalmente */
-    justify-content: center; /* Centra verticalmente */
-}
-
-/* Estilos generales para los botones */
 button {
     padding: 10px 15px; /* Espaciado interno del botón */
     font-size: 16px; /* Tamaño de fuente */
@@ -45,9 +16,9 @@ button {
 
 /* Estilos específicos para los botones de puntos */
 .point-button {
-    display: block; /* Hace que sea un bloque */
-    width: 100%; /* Ocupará todo el ancho disponible */
-    text-align: center; /* Alinear texto a la izquierda */
+    display: block;
+    width: 100%;
+    text-align: center;
 }
 
 button:hover {
@@ -72,20 +43,20 @@ button:hover {
     height: 40px;
     cursor: pointer;
     font-weight: bold;
-    display: none; /* Ocultar por defecto */
-    z-index: 10; /* Asegura que el botón esté sobre la imagen */
+    display: none;
+    z-index: 10;
     text-align: center;
-    line-height: 40px; /* Centrar la 'X' verticalmente */
-    font-size: 20px; /* Tamaño de fuente para la 'X' */
-    padding: 0; /* Eliminar cualquier padding para asegurar la centricidad */
+    line-height: 40px;
+    font-size: 20px;
+    padding: 0;
 }
 
 .point {
     width: 10px;
     height: 10px;
-    background-color: red; /* Color del punto */
-    border-radius: 50%; /* Hacer el punto redondo */
-    position: absolute; /* Posición absoluta respecto al contenedor */
+    background-color: red;
+    border-radius: 50%;
+    position: absolute;
 }
 
 .tooltip {
@@ -97,4 +68,38 @@ button:hover {
     border-radius: 5px; /* Bordes redondeados */
     font-size: 12px; /* Tamaño de fuente */
     z-index: 1; /* Asegura que aparezca por encima */
+}
+.point-tooltip {
+    /* Posicionamiento respecto al punto */
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+
+    /* Apariencia de "Cartel" para alto contraste */
+    background-color: rgba(255, 255, 255, 0.8); /* Fondo blanco semitransparente */
+    backdrop-filter: blur(4px); /* Difumina el fondo para legibilidad */
+    -webkit-backdrop-filter: blur(4px); /* Compatibilidad con Safari */
+    color: #1a1a1a; /* Texto oscuro */
+    padding: 6px 12px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* Sombra suave */
+
+    /* Tipografía */
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap; /* Evita que el texto se parta en varias líneas */
+
+    /* Lógica de visibilidad y animación */
+    opacity: 0; /* Oculto por defecto */
+    visibility: hidden;
+    transition: opacity 0.25s ease-out, bottom 0.25s ease-out; /* Animación suave */
+}
+
+/* Regla clave: Muestra la etiqueta cuando el cursor pasa sobre el punto */
+.point:hover .point-tooltip {
+    opacity: 1;
+    visibility: visible;
+    bottom: 25px; /* La etiqueta se eleva ligeramente al aparecer */
 }

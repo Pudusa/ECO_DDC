@@ -1,15 +1,51 @@
 {
   "name": "mi-proyecto-electron",
   "version": "1.0.0",
+  "description": "Software para tesis de radiografías",
   "main": "src/js/main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist": "electron-builder"
   },
   "devDependencies": {
     "electron": "^34.0.0",
-    "electron-reload": "^2.0.0-alpha.1",
-    "webpack": "^5.97.1",
-    "webpack-cli": "^6.0.1",
-    "webpack-dev-server": "^5.2.0"
+    "electron-builder": "^24.9.1",
+    "electron-reload": "^2.0.0-alpha.1"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.6"
+  },
+  "build": {
+    "appId": "com.tuNombre.tesisRadiografias",
+    "productName": "Analizador de Radiografias Tesis",
+    "directories": {
+      "output": "dist_electron"
+    },
+    "files": [
+      "src/",
+      "node_modules/",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "dist/mi_backend_django",
+        "to": "app-backend",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "src/assets/icon.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "src/assets/icon.icns"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "src/assets/icon.png"
+    }
   }
 }
